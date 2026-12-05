@@ -195,6 +195,8 @@ textarea { min-height: 90px; resize: vertical; }
 .metric.warn { color: var(--warn); }
 .metric.bad { color: var(--bad); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* grid gap does the spacing; card margins inside a grid would double it */
+.grid2 > .card, .stat-grid > .card { margin: 0; }
 @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
 
 /* Checklist */
