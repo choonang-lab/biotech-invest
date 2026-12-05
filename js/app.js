@@ -64,40 +64,99 @@ function block(b) {
 /* ---- views ---- */
 var app = document.getElementById('app');
 
-function viewHome() {
-  var pct = overallPct();
-  app.innerHTML = [
-    '<div class="hero">',
-    '<span class="pill">Educational</span><span class="pill">Offline-ready</span>',
-    '<h1>Biotech &amp; Pharma Investing</h1>',
-    '<p class="muted">A gym for judgment. Learn how the science, the regulatory path, the financials, and the scams actually work — then practice on real tools. No tips, no live prices; you bring the numbers, it teaches you to reason.</p>',
-    '<div class="spacer"></div><div class="row"><button class="btn" data-nav="#/modules">Start the course</button>',
-    '<button class="btn ghost" data-nav="#/tools/runway">Try a calculator</button></div>',
-    '</div>',
-    '<div class="card"><div class="row spread"><strong>Your progress</strong><span class="muted">' + pct + '% complete</span></div>',
-    '<div class="mod bar" style="margin-top:10px"><i style="width:' + pct + '%"></i></div></div>',
-    '<div class="grid2">',
-    tile('Course modules', 'Eight modules from first principles to a full mock thesis.', '#/modules'),
-    (pct === 100 ? tile('Certificate &#127891;', 'Course complete — view your certificate.', '#/certificate') : ''),
-    tile('Capstone walkthrough', 'Analyse a fictional company end to end.', '#/capstone'),
-    tile('Industry Atlas', 'Map the sector: areas, market size, players, MOA.', '#/atlas'),
-    tile('Case studies', 'Real companies, studied for the judgment they teach.', '#/cases'),
-    tile('Deep-dive tracks', 'Specialise: endpoints, placebo rates and benchmarks in one area.', '#/tracks'),
-    planTile(),
-    tile('Review deck' + (reviewDeck().length ? ' — ' + reviewDeck().length + ' due' : ''), 'Spaced repetition of the quiz questions you missed.', '#/review'),
-    tile('Final exam' + (state.exam ? ' — best ' + state.exam.bestPct + '%' : ''), 'A cumulative test drawn from every module.', '#/exam'),
-    tile('Cash runway calculator', 'How many quarters until they must raise?', '#/tools/runway'),
-    tile('rNPV valuation model', 'Per-phase odds and costs; see where value leaks.', '#/tools/rnpv'),
-    tile('Dilution simulator', 'What a share raise does to your slice.', '#/tools/dilution'),
-    tile('Phase-success lookup', 'Base-rate odds of approval, by area.', '#/tools/phases'),
-    tile('Red-flag checklist', 'Score any company against the scam playbook.', '#/tools/redflags'),
-    tile('Decision journal', 'Log a thesis before a catalyst; review after.', '#/journal'),
-    tile('Rules of thumb', 'The whole course distilled to a cheat sheet.', '#/cheatsheet'),
-    tile('Search', 'Find any lesson, term, or rule at once.', '#/search'),
-    tile('Glossary', 'The terms you will meet constantly.', '#/glossary'),
-    '</div>'
-  ].join('');
+/* build number comes from this script's own ?v= marker, so it can never drift */
+var BUILD = ((document.currentScript && /[?&]v=(\d+)/.exec(document.currentScript.src)) || [])[1] || '?';
+function buildMarker() {
+  return '<p class="build">Educational only — a gym for judgment, not investment advice.<br>Biotech Gym · build v' + BUILD + '</p>';
 }
+
+/* Tab 1 · Plan — the "today" screen: this week first, everything else underneath */
+function viewHome() {
+  var p = planState(), st = planStatus(), html;
+  if (!st) {
+    html = '<div class="hero"><h1>This week</h1><p class="muted">Start the 12-week plan: 3 items a week, about an hour, through both deep-dive tracks. Tick things off here as you go.</p>'
+      + '<div class="spacer"></div><button class="btn" data-nav="#/plan">Set up my plan</button></div>';
+  } else {
+    var weeks = planWeeks(), cur = weeks[st.week - 1], notStarted = daysBetween(p.start, todayIso()) < 0;
+    var curDone = cur.items.filter(function (k) { return p.done[k]; }).length;
+    html = '<div class="hero"><h1>This week</h1><p class="muted">' + (notStarted ? 'Starts ' + fmtDay(p.start) : 'Week ' + st.week + ' of ' + weeks.length + ' · ' + cur.title) + '</p>'
+      + '<div class="spacer"></div><span class="status-pill ' + st.cls + '">' + st.label + '</span></div>'
+      + '<div class="card"><div class="row spread"><strong>This week\'s items</strong><span class="muted small">' + curDone + ' of ' + cur.items.length + ' done</span></div>'
+      + cur.items.map(planItemRow).join('') + '</div>';
+    if (st.gap <= -2) html += '<div class="callout"><p class="small">' + (-st.gap) + ' items behind the pace. No need to catch up in one go: the plan page can restart the clock from where you are.</p><button class="btn ghost small" data-nav="#/plan">Open the plan</button></div>';
+    html += '<div class="card"><div class="row spread"><strong>Plan progress</strong><span class="muted small">' + st.done + ' of ' + st.total + ' items</span></div>'
+      + '<div class="meter"><div class="meter-fill" style="width:' + st.pct + '%"></div></div>'
+      + '<div class="spacer"></div><button class="btn ghost small" data-nav="#/plan">Full plan and chart</button></div>';
+  }
+  var predSub = st
+    ? planPredictions() + ' of ' + Math.max(1, Math.ceil(st.off / TRACKS.schedule.predictionEvery)) + ' predictions so far · aim for one a fortnight'
+    : 'Log a dated call before a readout; score it afterwards.';
+  html += tile('Decision journal', predSub, '#/journal');
+  if (reviewDeck().length) html += tile('Review deck — ' + reviewDeck().length + ' due', 'Spaced repetition of the quiz questions you missed.', '#/review');
+  html += buildMarker();
+  app.innerHTML = html;
+  app.querySelectorAll('[data-plan]').forEach(function (cb) {
+    cb.onchange = function () { toggleDone(this.getAttribute('data-plan'), this.checked); var y = window.scrollY; viewHome(); window.scrollTo(0, y); };
+  });
+  app.querySelectorAll('.plan-item a').forEach(function (a) { a.onclick = function (e) { e.stopPropagation(); }; });
+}
+
+/* Tab 2 · Learn */
+function viewLearn() {
+  var pct = overallPct();
+  app.innerHTML = '<div class="hero"><h1>Learn</h1><p class="muted">The deep-dive tracks carry the 12-week plan. The course underneath is the foundation: science, regulation, financials and the scams.</p></div>'
+    + tile('Deep-dive tracks', 'Immunology and cardiopulmonary: endpoints, placebo rates and benchmarks.', '#/tracks')
+    + '<div class="card"><div class="row spread"><strong>Course progress</strong><span class="muted">' + pct + '% complete</span></div>'
+    + '<div class="mod bar" style="margin-top:10px"><i style="width:' + pct + '%"></i></div></div>'
+    + '<div class="grid2">'
+    + tile('Course modules', 'Eight modules from first principles to a full mock thesis.', '#/modules')
+    + tile('Case studies', 'Real companies, studied for the judgment they teach.', '#/cases')
+    + tile('Capstone walkthrough', 'Analyse a fictional company end to end.', '#/capstone')
+    + tile('Review deck' + (reviewDeck().length ? ' — ' + reviewDeck().length + ' due' : ''), 'Spaced repetition of the quiz questions you missed.', '#/review')
+    + tile('Final exam' + (state.exam ? ' — best ' + state.exam.bestPct + '%' : ''), 'A cumulative test drawn from every module.', '#/exam')
+    + '</div>';
+}
+
+/* Tab 4 · More — tools, records, backup, about */
+function viewMore() {
+  app.innerHTML = '<div class="hero"><h1>More</h1><p class="muted">Calculators, your records, and a backup of everything this browser holds.</p></div>'
+    + '<h3 class="section-h">Calculators</h3><div class="grid2">'
+    + tile('Cash runway calculator', 'How many quarters until they must raise?', '#/tools/runway')
+    + tile('rNPV valuation model', 'Per-phase odds and costs; see where value leaks.', '#/tools/rnpv')
+    + tile('Dilution simulator', 'What a share raise does to your slice.', '#/tools/dilution')
+    + tile('Phase-success lookup', 'Base-rate odds of approval, by area.', '#/tools/phases')
+    + tile('Red-flag checklist', 'Score any company against the scam playbook.', '#/tools/redflags')
+    + '</div>'
+    + '<h3 class="section-h">Your records</h3><div class="grid2">'
+    + tile('Decision journal', 'Log a thesis before a catalyst; review after.', '#/journal')
+    + tile('Certificate', overallPct() === 100 ? 'Course complete — view your certificate.' : 'Unlocks when the course is complete.', '#/certificate')
+    + '</div>'
+    + '<div class="card"><strong>Backup</strong><p class="small muted">Course progress, plan ticks and your journal live only in this browser. On iPhone, deleting the home-screen icon deletes them. Save a backup file now and then, and keep it somewhere safe.</p>'
+    + '<div class="row"><button class="btn ghost small" id="bk_save">Save backup file</button><label class="btn ghost small">Restore from file<input type="file" id="bk_file" accept="application/json,.json" hidden></label></div>'
+    + '<p class="small muted" id="bk_status"></p></div>'
+    + '<div class="card"><strong>About</strong><p class="small muted">A gym for judgment. Learn how the science, the regulatory path, the financials and the scams actually work, then practise on real tools. No tips, no live prices: you bring the numbers, it teaches you to reason.</p></div>'
+    + buildMarker();
+  document.getElementById('bk_save').onclick = function () {
+    var data = JSON.stringify({ type: 'btgym.backup', version: 1, saved: todayIso(), state: state }, null, 2);
+    downloadFile('biotech-gym-backup-' + todayIso() + '.json', 'application/json', data);
+    document.getElementById('bk_status').textContent = 'Backup file saved.';
+  };
+  document.getElementById('bk_file').onchange = function (e) {
+    var f = e.target.files[0], status = document.getElementById('bk_status');
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var b = JSON.parse(reader.result);
+        if (!b || b.type !== 'btgym.backup' || !b.state) throw new Error('not a backup');
+        if (!confirm('Replace everything in this browser with the backup saved on ' + (b.saved || 'an unknown date') + '?')) return;
+        state = b.state; save(); route();
+      } catch (err) { status.textContent = 'Could not read that file: expected a Biotech Gym backup file.'; }
+    };
+    reader.readAsText(f);
+  };
+}
+
 function planTile() {
   var st = planStatus();
   if (!st) return tile('Learning plan', 'A 12-week plan through both tracks, 3 items a week, with a progress tracker.', '#/plan');
@@ -1060,7 +1119,7 @@ function route() {
     else if (p[1] === 'L') viewAtlasLesson(p[2]);
     else if (p[1] === 'A' && p[3]) viewAtlasAreaLesson(p[2], p[3]);
     else if (p[1] === 'A') viewAtlasArea(p[2]);
-    else viewAtlas();
+    else { viewAtlas(); atlasRefRow(); }
   }
   else if (p[0] === 'cases') {
     if (p[1] && p[2]) viewCaseLesson(p[1], p[2]);
@@ -1073,13 +1132,32 @@ function route() {
     else viewTracks();
   }
   else if (p[0] === 'plan') viewPlan();
+  else if (p[0] === 'learn') viewLearn();
+  else if (p[0] === 'more') viewMore();
   else if (p[0] === 'journal') viewJournal();
   else if (p[0] === 'search') viewSearch();
   else if (p[0] === 'capstone') viewCapstone();
   else if (p[0] === 'cheatsheet') viewCheatsheet();
   else if (p[0] === 'glossary') viewGlossary();
   else viewHome();
+  markTab(p[0]);
   window.scrollTo(0, 0);
+}
+
+/* Atlas tab also holds the reference shelf */
+function atlasRefRow() {
+  var hero = app.querySelector('.hero');
+  if (hero) hero.insertAdjacentHTML('afterend', '<div class="row" style="margin:0 0 4px"><button class="btn ghost small" data-nav="#/search">Search</button><button class="btn ghost small" data-nav="#/glossary">Glossary</button><button class="btn ghost small" data-nav="#/cheatsheet">Rules of thumb</button></div>');
+}
+
+/* which bottom tab each route belongs to */
+var TAB_OF = { '': 'plan', plan: 'plan',
+  learn: 'learn', modules: 'learn', module: 'learn', lesson: 'learn', quiz: 'learn', review: 'learn', exam: 'learn', capstone: 'learn', cases: 'learn', tracks: 'learn',
+  atlas: 'atlas', search: 'atlas', glossary: 'atlas', cheatsheet: 'atlas',
+  more: 'more', tools: 'more', journal: 'more', certificate: 'more' };
+function markTab(p0) {
+  var t = TAB_OF[p0] || 'plan';
+  document.querySelectorAll('#tabbar .tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
 }
 
 /* ---- global click handling: data-nav + journal delete ---- */
@@ -1092,17 +1170,6 @@ document.addEventListener('click', function (e) {
     state.journal.splice(i, 1); save(); route();
   }
 });
-
-/* ---- drawer ---- */
-var drawer = document.getElementById('drawer');
-var scrim = document.getElementById('scrim');
-function toggleDrawer(open) {
-  drawer.classList.toggle('open', open);
-  scrim.classList.toggle('open', open);
-}
-document.getElementById('menuBtn').onclick = function () { toggleDrawer(!drawer.classList.contains('open')); };
-scrim.onclick = function () { toggleDrawer(false); };
-drawer.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) toggleDrawer(false); });
 
 /* ---- boot ---- */
 window.addEventListener('hashchange', route);

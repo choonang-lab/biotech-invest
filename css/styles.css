@@ -63,7 +63,7 @@ body {
   font: 16px/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  padding-bottom: 64px;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 
 /* Topbar */
@@ -76,11 +76,6 @@ body {
 }
 .brand { font-family: var(--font-display); font-weight: 800; letter-spacing: .1px; cursor: pointer; }
 .brand span { color: var(--accent); }
-.icon-btn {
-  background: none; border: none; color: var(--ink);
-  font-size: 22px; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm);
-}
-.icon-btn:hover { background: var(--chip); }
 .progress-pill {
   margin-left: auto; font-size: 13px; font-weight: 700;
   background: var(--accent-soft); border: 0;
@@ -88,33 +83,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Drawer */
-.drawer {
-  position: fixed; top: 0; left: 0; bottom: 0; width: 264px; z-index: 50;
-  background: var(--surface); border-right: 1px solid var(--line);
-  transform: translateX(-100%); transition: transform .22s ease;
-  padding: 64px 12px 20px; display: flex; flex-direction: column; gap: 2px;
-  overflow-y: auto;
-}
-.drawer.open { transform: none; }
-.drawer a {
-  color: var(--ink); text-decoration: none; padding: 12px 14px;
-  border-radius: var(--radius-md); font-weight: 600;
-}
-.drawer a:hover { background: var(--chip); }
-.scrim {
-  position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.4);
-  opacity: 0; pointer-events: none; transition: opacity .22s;
-}
-.scrim.open { opacity: 1; pointer-events: auto; }
-
 /* Layout */
 .app { max-width: var(--maxw); margin: 0 auto; padding: 20px 16px 40px; }
-.foot {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  text-align: center; font-size: 12px; color: var(--muted);
-  padding: 8px; background: var(--surface); border-top: 1px solid var(--line);
+/* TabBar (App Kit): fixed bottom, four tabs, the last is More */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+  display: flex; justify-content: center; gap: 4px;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom));
 }
+.tabbar .tab {
+  flex: 1; max-width: 190px; min-height: var(--tap-min);
+  background: none; border: 0; border-radius: 10px; cursor: pointer;
+  font: 700 13px var(--font-body); color: var(--muted);
+}
+.tabbar .tab.on { color: var(--accent); background: var(--accent-soft); }
+/* build marker + disclaimer at the bottom of a tab */
+.build { text-align: center; font-size: 12px; color: var(--muted); margin: 22px 0 4px; }
+.section-h { margin: 18px 4px 6px; }
 
 /* Cards */
 .card {
@@ -215,7 +201,7 @@ a.inline { color: var(--accent); }
 
 /* Print — show only the page content (used by the certificate) */
 @media print {
-  .topbar, .drawer, .scrim, .foot { display: none !important; }
+  .topbar, .tabbar { display: none !important; }
   body { padding: 0; background: #fff; }
   .app { max-width: none; }
 }
