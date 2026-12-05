@@ -50,41 +50,42 @@ window.TRACKS = {
       atlas: 'immunology',
       tagline: 'Skin, gut, joints and kidney — one cytokine map, a dozen endpoints, and placebo as the hidden variable.',
       plan: [
-        'Time: the 15 lessons and their exercises take about 5–6 hours in all. The 8 weeks is mostly the reading list at the bottom of this page — about 2–3 hours a week with the original papers',
-        'Week 1 · Primers (lessons 1–2): the immune system and trial vocabulary in plain English. Re-read them whenever a term is unfamiliar; the Glossary has every term too',
-        'Week 2 · Lessons 3–5 (why I&I, endpoints, placebo), then the psoriasis papers',
-        'Weeks 3–4 · Worked examples 6–8 (PIONEER, SUNSHINE/SUNRISE, BE HEARD), then the three HS programmes — build your own table of placebo rates',
-        'Weeks 5–6 · Lessons 9–12 (read-across, which number is the primary, the UC race, eczema and alopecia after Dupixent), then the eczema, alopecia and UC papers',
-        'Weeks 7–8 · Lessons 13–14 (post-mortems, power), then the failure papers',
+        'Time: the 15 lessons and their exercises take about 5–6 hours in all. In the 12-week learning plan this track is weeks 1–7, at 3 items a week (about an hour). Only the three HS papers are part of the plan; the rest of the reading list is optional',
+        'Week 1 · Primers (lessons 1–2), then log your first dated prediction. Re-read the primers whenever a term is unfamiliar; the Glossary has every term too',
+        'Week 2 · Lessons 3–5: why I&I, endpoints, placebo',
+        'Weeks 3–4 · Worked examples 6–8 (PIONEER, SUNSHINE/SUNRISE, BE HEARD), each with its original paper',
+        'Week 5 · Lessons 9–10 (read-across, which number is the primary), then build your own table of the HS trials',
+        'Week 6 · Lessons 11–13: the UC race, eczema and alopecia after Dupixent, post-mortems',
+        'Week 7 · Lessons 14–15 (power, the prediction drill). The Cardiopulmonary track starts the same week',
         'Ongoing · Lesson 15: log a dated prediction before every readout you follow, and score it afterwards'
       ],
       reading: {
         intro: 'The original papers behind every number in this track. Read the abstract first, then the results tables and the supplement — the supplement is where dropouts, subgroups and endpoint definitions live. Search the citation on PubMed to find each one.',
         weeks: [
-          { week: 'Weeks 1–2 · Psoriasis', task: 'Notice that each trial has two co-primary endpoints (PASI plus a physician global score), and how small the placebo responses are.', papers: [
+          { week: 'Psoriasis', task: 'Notice that each trial has two co-primary endpoints (PASI plus a physician global score), and how small the placebo responses are.', papers: [
             'ERASURE and FIXTURE (secukinumab) — Langley et al., NEJM 2014',
             'UltIMMa-1 and UltIMMa-2 (risankizumab) — Gordon et al., Lancet 2018',
             'BE READY (bimekizumab) — Gordon et al., Lancet 2021;397:475'
           ] },
-          { week: 'Weeks 3–4 · Hidradenitis suppurativa', task: 'Build your own table: placebo rate, drug rate, HiSCR75, discontinuations, for each of the six trials. Then explain the spread.', papers: [
+          { week: 'Hidradenitis suppurativa', task: 'Build your own table: placebo rate, drug rate, HiSCR75, discontinuations, for each of the six trials. Then explain the spread.', papers: [
             'PIONEER I and II (adalimumab) — Kimball et al., NEJM 2016;375:422',
             'SUNSHINE and SUNRISE (secukinumab) — Kimball et al., Lancet 2023;401:747',
             'BE HEARD I and II (bimekizumab) — Kimball et al., Lancet 2024;403:2504'
           ] },
-          { week: 'Weeks 5–6 · Atopic dermatitis and alopecia', task: 'For each programme, find the primary endpoint and compare twin-trial results. Note how long alopecia trials must run.', papers: [
+          { week: 'Atopic dermatitis and alopecia', task: 'For each programme, find the primary endpoint and compare twin-trial results. Note how long alopecia trials must run.', papers: [
             'SOLO 1 and SOLO 2 (dupilumab) — Simpson et al., NEJM 2016',
             'ADvocate 1 and 2 (lebrikizumab) — Silverberg et al., NEJM 2023;388:1080',
             'Measure Up 1 and 2 (upadacitinib) — Guttman-Yassky et al., Lancet 2021;397:2151',
             'BRAVE-AA1 and AA2 (baricitinib) — King et al., NEJM 2022;386:1687',
             'ALLEGRO-2b/3 (ritlecitinib) — King et al., Lancet 2023;401:1518'
           ] },
-          { week: 'Weeks 5–6 · The new contenders', task: 'For each, identify the axis it competes on (efficacy, convenience, safety, durability) and whether the data support it.', papers: [
+          { week: 'The new contenders', task: 'For each, identify the axis it competes on (efficacy, convenience, safety, durability) and whether the data support it.', papers: [
             'True North (ozanimod in UC) — Sandborn et al., NEJM 2021',
             'ARTEMIS-UC (tulisokibart, TL1A) — NEJM 2024;391:1119',
             'ABTECT-1 and -2 (obefazimod) — company topline July 2025 and maintenance June 2026; read the full presentation from UEG Week 2026',
             'REZOLVE-AD (rezpegaldesleukin) — published in The Lancet; compare with the Phase 3 ZENITH AD design'
           ] },
-          { week: 'Weeks 7–8 · Ulcerative colitis and the failures', task: 'Compare how each UC trial defines remission. Then read the two failures and write one sentence each on what could have warned you.', papers: [
+          { week: 'Ulcerative colitis and the failures', task: 'Compare how each UC trial defines remission. Then read the two failures and write one sentence each on what could have warned you.', papers: [
             'GEMINI 1 (vedolizumab) — Feagan et al., NEJM 2013',
             'U-ACHIEVE and U-ACCOMPLISH (upadacitinib) — Danese et al., Lancet 2022',
             'INSPIRE and COMMAND (risankizumab) — Louis et al., JAMA 2024;332:881',
@@ -578,23 +579,24 @@ window.TRACKS = {
       atlas: 'cardiometabolic',
       tagline: 'Pulmonary hypertension, heart failure and heart muscle — objective endpoints, a shifting standard of care, and the trap of the wrong patient group.',
       plan: [
-        'Time: the 13 lessons and their exercises take about 4–5 hours in all. The 8 weeks is mostly the reading list at the bottom of this page — about 2–3 hours a week',
-        'Week 1 · Primers: lesson 1 (heart and lungs in plain English) and the trial-vocabulary primer in the Immunology track; then lessons 2–3 (the patient groups, the four drug pathways)',
-        'Week 2 · Lessons 4–5 (endpoints, the background-therapy squeeze), then the early PAH papers',
-        'Weeks 3–4 · Worked examples 6–8 (sotatercept, inhaled treprostinil, patents and exclusivity), then the STELLAR, ZENITH and INCREASE papers',
-        'Weeks 5–6 · Lessons 9–10 (post-mortems, TOPCAT), then the heart-failure papers',
-        'Weeks 7–8 · Lessons 11–12 (HCM, power for walk-distance and outcome trials), then the HCM papers',
+        'Time: the 13 lessons and their exercises take about 4–5 hours in all. In the 12-week learning plan this track is weeks 7–12, at 3 items a week (about an hour). Only the STELLAR and TOPCAT papers are part of the plan; the rest of the reading list is optional',
+        'Week 7 · Lesson 1 (heart and lungs in plain English). If you start here, read the trial-vocabulary primer in the Immunology track first',
+        'Week 8 · Lessons 2–4: the patient groups, the four drug pathways, endpoints',
+        'Week 9 · Lessons 5–6 (the background-therapy squeeze, sotatercept), then the STELLAR paper',
+        'Week 10 · Lessons 7–9: inhaled treprostinil, patents and exclusivity, post-mortems',
+        'Week 11 · Lesson 10 (TOPCAT) with its paper, then lesson 11 (HCM)',
+        'Week 12 · Lessons 12–13 (power, the prediction drill), then write a one-page summary per track',
         'Ongoing · Lesson 13: log a dated prediction before every readout you follow, and score it afterwards'
       ],
       reading: {
         intro: 'The original papers behind the numbers in this track. Read the abstract, then the results tables and the supplement. Search the citation on PubMed to find each one.',
         weeks: [
-          { week: 'Week 2 · PAH, the monotherapy era', task: 'Note how large walk-distance gains were when patients had no background therapy.', papers: [
+          { week: 'PAH, the monotherapy era', task: 'Note how large walk-distance gains were when patients had no background therapy.', papers: [
             'BREATHE-1 (bosentan) — Rubin et al., NEJM 2002',
             'ARIES-1 and ARIES-2 (ambrisentan) — Galiè et al., Circulation 2008',
             'Minimal important difference for 6MWD in PAH — Mathai et al., AJRCCM 2012'
           ] },
-          { week: 'Weeks 3–4 · Add-on, outcomes and the new class', task: 'For each trial, write down the background therapy, the endpoint and the result — then compare add-on with add-on.', papers: [
+          { week: 'Add-on, outcomes and the new class', task: 'For each trial, write down the background therapy, the endpoint and the result — then compare add-on with add-on.', papers: [
             'TRIUMPH (inhaled treprostinil) — McLaughlin et al., JACC 2010',
             'SERAPHIN (macitentan) — Pulido et al., NEJM 2013',
             'GRIPHON (selexipag) — Sitbon et al., NEJM 2015',
@@ -603,13 +605,13 @@ window.TRACKS = {
             'HYPERION (sotatercept) — McLaughlin et al., NEJM 2025',
             'INCREASE (inhaled treprostinil in PH-ILD) — Waxman et al., NEJM 2021'
           ] },
-          { week: 'Weeks 5–6 · Heart failure and its graveyard', task: 'Read TOPCAT with the regional analysis side by side, then compare with the two SGLT2 wins.', papers: [
+          { week: 'Heart failure and its graveyard', task: 'Read TOPCAT with the regional analysis side by side, then compare with the two SGLT2 wins.', papers: [
             'TOPCAT (spironolactone) — Pitt et al., NEJM 2014; regional analysis — Pfeffer et al., Circulation 2015',
             'RELAX (sildenafil in HFpEF) — Redfield et al., JAMA 2013',
             'EMPEROR-Preserved (empagliflozin) — Anker et al., NEJM 2021',
             'DELIVER (dapagliflozin) — Solomon et al., NEJM 2022'
           ] },
-          { week: 'Weeks 7–8 · Hypertrophic cardiomyopathy', task: 'Compare the safety monitoring in each label, and why MAPLE-HCM chose an active comparator.', papers: [
+          { week: 'Hypertrophic cardiomyopathy', task: 'Compare the safety monitoring in each label, and why MAPLE-HCM chose an active comparator.', papers: [
             'EXPLORER-HCM (mavacamten) — Olivotto et al., Lancet 2020',
             'SEQUOIA-HCM (aficamten) — Maron et al., NEJM 2024',
             'MAPLE-HCM (aficamten vs metoprolol) — Garcia-Pavia et al., NEJM 2025'

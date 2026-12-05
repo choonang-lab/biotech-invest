@@ -805,6 +805,7 @@ function viewTracks() {
 function viewTrack(tid) {
   var t = findTrackDef(tid);
   if (!t) return viewTracks();
+  var inPlan = {}; TRACKS.schedule.plan.forEach(function (wk) { wk.items.forEach(function (k) { inPlan[k] = 1; }); });
   app.innerHTML = '<div class="hero"><h1>' + t.name + '</h1><p class="muted">' + t.tagline + '</p></div>'
     + '<div class="card"><strong>Study plan</strong><div class="spacer"></div><ul class="small">' + t.plan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
     + '<div class="row"><button class="btn small" data-nav="#/plan">Open the learning-plan tracker</button>'
@@ -812,8 +813,8 @@ function viewTrack(tid) {
     + benchPanel(t.bench)
     + '<h3 style="margin:18px 4px 6px">Lessons</h3>'
     + t.lessons.map(function (l, i) { return '<div class="card mod" data-nav="#/tracks/' + t.id + '/' + l.id + '"><div class="meta"><div class="t">' + (planState().done['L:' + t.id + '/' + l.id] ? '<span class="tick">&#10003;</span> ' : '') + (i + 1) + '. ' + l.title + (l.kind ? ' <span class="tag">' + l.kind + '</span>' : '') + '</div></div></div>'; }).join('')
-    + (t.reading ? '<h3 style="margin:18px 4px 6px">Reading list</h3><div class="card"><p class="small muted">' + t.reading.intro + '</p>' + t.reading.weeks.map(function (w) {
-      return '<div class="check"><span><strong>' + w.week + '</strong><div class="muted small" style="margin-top:4px">' + w.task + '</div><ul class="small">' + w.papers.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></span></div>';
+    + (t.reading ? '<h3 style="margin:18px 4px 6px">Reading list</h3><div class="card"><p class="small muted">' + t.reading.intro + ' Papers tagged <span class="tag good-tag">In the plan</span> are part of the 12-week plan; the rest are optional.</p>' + t.reading.weeks.map(function (w, wi) {
+      return '<div class="check"><span><strong>' + w.week + '</strong><div class="muted small" style="margin-top:4px">' + w.task + '</div><ul class="small">' + w.papers.map(function (x, pi) { return '<li>' + x + (inPlan['P:' + t.id + '/' + wi + '.' + pi] ? ' <span class="tag good-tag">In the plan</span>' : '') + '</li>'; }).join('') + '</ul></span></div>';
     }).join('') + '</div>' : '')
     + '<div class="spacer"></div><button class="btn ghost small" data-nav="#/tracks">Back to tracks</button>';
 }
