@@ -1,6 +1,6 @@
 /* Network-first service worker: fresh content wins when online, cache serves
    offline. Bump CACHE on release to drop stale entries. */
-var CACHE = 'btgym-v18';
+var CACHE = 'btgym-v19';
 var ASSETS = [
   './',
   './index.html',

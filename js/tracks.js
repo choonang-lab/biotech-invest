@@ -11,30 +11,36 @@ window.TRACKS = {
   updated: '2026-Q4',
   intro: 'The Atlas tells you what an area is. A track trains you to judge a readout in it — the endpoints, the placebo rates, the benchmark results every new drug is measured against, and the failures that taught the field its rules. Specialists beat generalists in biotech because biology does not transfer between areas; pick a track and go deep.',
   disclaimer: 'Educational only. Trial figures are rounded, dated snapshots of published pivotal results, shown for calibration — not live data, and not a recommendation to buy, sell or hold any security. Benchmark rows were checked against the published trials in Nov 2026; any row marked "to verify" has not been.',
-  /* 16-week combined learning plan (the #/plan tracker). Items:
+  /* 12-week combined learning plan (the #/plan tracker), lightened 2026-12-05:
+     the core is every lesson + the 5 papers the worked examples are built on +
+     3 tasks, at 3 items a week. Everything else sits in `optional` (tickable,
+     never counted against the pace). Items:
      'L:<track>/<lessonId>'  a track lesson
      'P:<track>/<week>.<paper>'  a paper from that track's reading list (0-based)
-     'T:<id>|<label>'  a task. Predictions are counted from the Decision journal. */
+     'T:<id>|<label>'  a task. Predictions are counted from the Decision journal.
+     Keys are stable: an item can move between plan and optional without losing its tick. */
   schedule: {
-    weeks: 16,
+    weeks: 12,
+    version: 2,
     predictionEvery: 14,
     plan: [
-      { title: 'Primers and the HS worked examples', items: ['L:immunology/ip1', 'L:immunology/ip2', 'L:immunology/iw1', 'L:immunology/iw2', 'L:immunology/iw3', 'L:immunology/iw5', 'T:first-prediction|Log your first dated prediction in the Decision journal'] },
-      { title: 'Foundations and psoriasis', items: ['L:immunology/ii1', 'L:immunology/ii2', 'L:immunology/ii3', 'P:immunology/0.0', 'P:immunology/0.1', 'P:immunology/0.2'] },
-      { title: 'Read-across and the HS papers', items: ['L:immunology/ii4', 'L:immunology/iw4', 'P:immunology/1.0', 'P:immunology/1.1'] },
-      { title: 'BE HEARD and your own HS table', items: ['P:immunology/1.2', 'T:hs-table|Build your own table of the six HS trials: placebo rate, drug rate, HiSCR75, dropouts'] },
-      { title: 'The UC race and eczema papers', items: ['L:immunology/ix1', 'P:immunology/2.0', 'P:immunology/2.1', 'P:immunology/2.2'] },
-      { title: 'Eczema and alopecia after Dupixent', items: ['L:immunology/ix2', 'P:immunology/2.3', 'P:immunology/2.4', 'P:immunology/3.3'] },
-      { title: 'Post-mortems and the UC contenders', items: ['L:immunology/ii5', 'P:immunology/3.0', 'P:immunology/3.1', 'P:immunology/3.2', 'P:immunology/4.0'] },
-      { title: 'The prediction drill and the failure papers', items: ['L:immunology/ii6', 'P:immunology/4.1', 'P:immunology/4.2', 'P:immunology/4.3', 'P:immunology/4.4'] },
-      { title: 'Cardiopulmonary primers', items: ['L:cardiopulmonary/cpp1', 'L:cardiopulmonary/cp1', 'L:cardiopulmonary/cpx1'] },
-      { title: 'Endpoints and the monotherapy era', items: ['L:cardiopulmonary/cp2', 'L:cardiopulmonary/cp3', 'P:cardiopulmonary/0.0', 'P:cardiopulmonary/0.1', 'P:cardiopulmonary/0.2'] },
-      { title: 'Sotatercept and the add-on trials', items: ['L:cardiopulmonary/cpw1', 'P:cardiopulmonary/1.0', 'P:cardiopulmonary/1.1', 'P:cardiopulmonary/1.2', 'P:cardiopulmonary/1.3'] },
-      { title: 'Inhaled treprostinil, patents and exclusivity', items: ['L:cardiopulmonary/cpw2', 'L:cardiopulmonary/cpw3', 'P:cardiopulmonary/1.4', 'P:cardiopulmonary/1.5', 'P:cardiopulmonary/1.6'] },
-      { title: 'Post-mortems and TOPCAT', items: ['L:cardiopulmonary/cp4', 'L:cardiopulmonary/cpw4', 'P:cardiopulmonary/2.0', 'P:cardiopulmonary/2.1'] },
-      { title: 'The heart-failure wins', items: ['P:cardiopulmonary/2.2', 'P:cardiopulmonary/2.3', 'T:redo-exercises|Re-do every exercise you got wrong in both tracks'] },
-      { title: 'Hypertrophic cardiomyopathy', items: ['L:cardiopulmonary/cp5', 'P:cardiopulmonary/3.0', 'P:cardiopulmonary/3.1', 'P:cardiopulmonary/3.2'] },
+      { title: 'Primers', items: ['L:immunology/ip1', 'L:immunology/ip2', 'T:first-prediction|Log your first dated prediction in the Decision journal'] },
+      { title: 'Foundations: why I&I, endpoints, placebo', items: ['L:immunology/ii1', 'L:immunology/ii2', 'L:immunology/ii3'] },
+      { title: 'PIONEER and SUNSHINE/SUNRISE', items: ['L:immunology/iw1', 'P:immunology/1.0', 'L:immunology/iw2'] },
+      { title: 'SUNSHINE/SUNRISE and BE HEARD', items: ['P:immunology/1.1', 'L:immunology/iw3', 'P:immunology/1.2'] },
+      { title: 'Read-across and your own HS table', items: ['L:immunology/ii4', 'L:immunology/iw4', 'T:hs-table|Build your own table of the six HS trials: placebo rate, drug rate, HiSCR75, dropouts'] },
+      { title: 'The UC race, eczema and post-mortems', items: ['L:immunology/ix1', 'L:immunology/ix2', 'L:immunology/ii5'] },
+      { title: 'Power, the drill, then heart and lungs', items: ['L:immunology/iw5', 'L:immunology/ii6', 'L:cardiopulmonary/cpp1'] },
+      { title: 'The map, the pathways, the endpoints', items: ['L:cardiopulmonary/cp1', 'L:cardiopulmonary/cpx1', 'L:cardiopulmonary/cp2'] },
+      { title: 'Background therapy and sotatercept', items: ['L:cardiopulmonary/cp3', 'L:cardiopulmonary/cpw1', 'P:cardiopulmonary/1.3'] },
+      { title: 'Inhaled treprostinil, patents, post-mortems', items: ['L:cardiopulmonary/cpw2', 'L:cardiopulmonary/cpw3', 'L:cardiopulmonary/cp4'] },
+      { title: 'TOPCAT and HCM', items: ['L:cardiopulmonary/cpw4', 'P:cardiopulmonary/2.0', 'L:cardiopulmonary/cp5'] },
       { title: 'Power, the drill and your one-page summary', items: ['L:cardiopulmonary/cpw5', 'L:cardiopulmonary/cp6', 'T:summary|Write a one-page summary per track: the benchmark ranges, placebo rates and rules you would apply to the next readout'] }
+    ],
+    optional: [
+      { title: 'Immunology papers', items: ['P:immunology/0.0', 'P:immunology/0.1', 'P:immunology/0.2', 'P:immunology/2.0', 'P:immunology/2.1', 'P:immunology/2.2', 'P:immunology/2.3', 'P:immunology/2.4', 'P:immunology/3.0', 'P:immunology/3.1', 'P:immunology/3.2', 'P:immunology/3.3', 'P:immunology/4.0', 'P:immunology/4.1', 'P:immunology/4.2', 'P:immunology/4.3', 'P:immunology/4.4'] },
+      { title: 'Cardiopulmonary papers', items: ['P:cardiopulmonary/0.0', 'P:cardiopulmonary/0.1', 'P:cardiopulmonary/0.2', 'P:cardiopulmonary/1.0', 'P:cardiopulmonary/1.1', 'P:cardiopulmonary/1.2', 'P:cardiopulmonary/1.4', 'P:cardiopulmonary/1.5', 'P:cardiopulmonary/1.6', 'P:cardiopulmonary/2.1', 'P:cardiopulmonary/2.2', 'P:cardiopulmonary/2.3', 'P:cardiopulmonary/3.0', 'P:cardiopulmonary/3.1', 'P:cardiopulmonary/3.2'] },
+      { title: 'Extra practice', items: ['T:redo-exercises|Re-do every exercise you got wrong in both tracks'] }
     ]
   },
   tracks: [

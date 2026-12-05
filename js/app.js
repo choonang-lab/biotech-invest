@@ -100,7 +100,7 @@ function viewHome() {
 }
 function planTile() {
   var st = planStatus();
-  if (!st) return tile('Learning plan', 'A 16-week plan through both tracks, with a progress tracker.', '#/plan');
+  if (!st) return tile('Learning plan', 'A 12-week plan through both tracks, 3 items a week, with a progress tracker.', '#/plan');
   return tile('Learning plan — week ' + st.week + ' · ' + st.pct + '%', st.label + ' · ' + st.done + ' of ' + st.total + ' items done.', '#/plan');
 }
 function tile(t, d, nav) {
@@ -847,7 +847,18 @@ function fmtDay(s) { return parseDay(s).toLocaleDateString(undefined, { day: 'nu
 function planState() {
   state.plan = state.plan || {};
   state.plan.done = state.plan.done || {};
-  return state.plan;
+  var p = state.plan;
+  // a plan started on an older schedule is re-based once onto the current one, keeping every tick
+  if (p.start && p.ver !== TRACKS.schedule.version) { p.ver = TRACKS.schedule.version; planRebase(); p.rebased = todayIso(); save(); }
+  return p;
+}
+/* Restart the clock from where you are: move the start date so the plan expects
+   exactly what is already done today. Nothing ticked is lost; there is no backlog. */
+function planRebase() {
+  var p = state.plan, done = planDoneCount(), maxDay = planWeeks().length * 7, d = 1;
+  if (done >= planTotal()) return;
+  while (d < maxDay && planExpectedAt(d) < done) d++;
+  p.start = isoDay(new Date(parseDay(todayIso()).getTime() - (d - 1) * DAY));
 }
 function planItem(key) {
   var kind = key[0], rest = key.slice(2);
@@ -894,16 +905,13 @@ function planStatus() {
   if (done >= total) { label = 'Plan complete'; cls = 'good'; }
   else if (gap >= 1) { label = 'Ahead by ' + gap + ' item' + (gap === 1 ? '' : 's'); cls = 'good'; }
   else if (gap >= -1) { label = 'On track'; cls = 'good'; }
-  else { label = 'Behind by ' + (-gap) + ' items'; cls = (gap <= -6 ? 'bad' : 'warn'); }
+  else { label = (-gap) + ' items behind the pace'; cls = 'warn'; }
   return { off: off, week: week, total: total, done: done, expected: expected, gap: gap, label: label, cls: cls, pct: Math.round(done / total * 100) };
 }
-function planStreak() {
-  var d = planState().done, days = {};
-  Object.keys(d).forEach(function (k) { days[d[k]] = 1; });
-  var t = new Date(), n = 0;
-  if (!days[isoDay(t)]) t = new Date(t.getTime() - DAY); // a streak stays alive until the end of today
-  while (days[isoDay(t)]) { n++; t = new Date(t.getTime() - DAY); }
-  return n;
+/* items ticked this calendar month (plan + optional): a calm count, nothing to lose */
+function planThisMonth() {
+  var d = planState().done, m = todayIso().slice(0, 7);
+  return Object.keys(d).filter(function (k) { return d[k].slice(0, 7) === m; }).length;
 }
 function planPredictions() {
   var p = planState();
@@ -933,7 +941,8 @@ function burnupSvg(st) {
   weeks.forEach(function (wk, i) { cum += wk.items.length; planPts.push(x((i + 1) * 7) + ',' + y(cum)); });
   // actual: cumulative done by day, up to today
   var byDay = {};
-  Object.keys(p.done).forEach(function (k) { var o = daysBetween(p.start, p.done[k]); o = Math.max(0, o) + 1; byDay[o] = (byDay[o] || 0) + 1; });
+  var inPlan = {}; weeks.forEach(function (wk) { wk.items.forEach(function (k) { inPlan[k] = 1; }); });
+  Object.keys(p.done).filter(function (k) { return inPlan[k]; }).forEach(function (k) { var o = daysBetween(p.start, p.done[k]); o = Math.max(0, o) + 1; byDay[o] = (byDay[o] || 0) + 1; });
   var lastDay = Math.min(st.off, nW * 7), a = 0, actPts = [x(0) + ',' + y(0)];
   for (var dd = 1; dd <= lastDay; dd++) { if (byDay[dd]) { actPts.push(x(dd - 1) + ',' + y(a)); a += byDay[dd]; } actPts.push(x(dd) + ',' + y(a)); }
   var ax = x(lastDay), ay = y(a);
@@ -962,13 +971,13 @@ function burnupSvg(st) {
 function viewPlan() {
   var p = planState();
   if (!p.start) {
-    app.innerHTML = '<div class="hero"><h1>Learning plan</h1><p class="muted">A 16-week plan through both deep-dive tracks: 28 lessons, 33 original papers and a handful of tasks — about 2–3 hours a week. Tick things off as you go and the tracker shows you against the plan.</p></div>'
+    app.innerHTML = '<div class="hero"><h1>Learning plan</h1><p class="muted">A 12-week plan through both deep-dive tracks at 3 items a week, about an hour: all 28 lessons, the 5 papers the worked examples are built on, and 3 short tasks. The other 28 papers are optional reading. Tick things off as you go and the tracker shows you against the plan.</p></div>'
       + '<div class="card"><label class="field"><span>Start date</span><input id="pl_start" type="date" value="' + todayIso() + '"></label>'
       + '<button class="btn" id="pl_go">Start my plan</button>'
       + '<p class="small muted">Progress lives only in this browser, like your journal. You can change the start date later.</p></div>';
     document.getElementById('pl_go').onclick = function () {
       var v = document.getElementById('pl_start').value || todayIso();
-      planState().start = v; save(); route();
+      var ps = planState(); ps.start = v; ps.ver = TRACKS.schedule.version; save(); route();
     };
     return;
   }
@@ -976,10 +985,10 @@ function viewPlan() {
   var predTarget = Math.max(1, Math.ceil(st.off / TRACKS.schedule.predictionEvery));
   var cur = weeks[st.week - 1], curDone = cur.items.filter(function (k) { return p.done[k]; }).length;
   var notStarted = daysBetween(p.start, todayIso()) < 0;
-  var catchH = Math.max(0.5, Math.round(-st.gap * 25 / 60 * 2) / 2);
-  var behindMsg = st.gap <= -2 ? '<p class="small">To catch up: ' + (-st.gap) + ' items — roughly ' + catchH + ' hour' + (catchH === 1 ? '' : 's') + ' at about 25 minutes an item.</p>' : '';
+  var behindMsg = st.gap <= -2 ? '<div class="callout"><p class="small">No need to catch up in one go. Restart the clock from where you are: everything you have ticked stays done and the plan picks up at 3 items a week.</p><button class="btn ghost small" id="pl_rebase_top">Restart from where I am</button></div>' : '';
+  var rebasedMsg = (p.rebased && daysBetween(p.rebased, todayIso()) < 14) ? '<div class="callout"><p class="small"><strong>Plan lightened on ' + fmtDay(p.rebased) + '.</strong> It is now 12 weeks at 3 items a week: every lesson, the 5 papers the worked examples use, and 3 tasks. The other papers are optional at the bottom. The clock restarted from where you were; nothing you ticked was lost.</p></div>' : '';
   var html = '<div class="hero"><h1>Learning plan</h1><p class="muted">' + (notStarted ? 'Starts ' + fmtDay(p.start) : 'Week ' + st.week + ' of ' + weeks.length + ' · ' + cur.title) + '</p>'
-    + '<div class="spacer"></div><span class="status-pill ' + st.cls + '">' + st.label + '</span></div>'
+    + '<div class="spacer"></div><span class="status-pill ' + st.cls + '">' + st.label + '</span></div>' + rebasedMsg
     + '<div class="card"><div class="row spread"><strong>You vs the plan</strong><span class="muted small">' + st.done + ' of ' + st.total + ' items</span></div>'
     + '<div class="meter"><div class="meter-fill" style="width:' + st.pct + '%"></div><div class="meter-mark" style="left:' + Math.min(100, st.expected / st.total * 100) + '%" title="Where the plan expects you today"></div></div>'
     + '<div class="row spread small muted"><span>Done ' + st.pct + '%</span><span>Plan expects ' + Math.round(st.expected / st.total * 100) + '% by today</span></div>'
@@ -987,7 +996,7 @@ function viewPlan() {
     + '<div class="spacer"></div>' + burnupSvg(st) + '</div>'
     + '<div class="stat-grid">'
     + statTile('This week', curDone + ' / ' + cur.items.length, 'items in week ' + st.week)
-    + statTile('Streak', planStreak() + ' day' + (planStreak() === 1 ? '' : 's'), 'in a row with something done')
+    + statTile('This month', planThisMonth() + ' item' + (planThisMonth() === 1 ? '' : 's'), 'ticked so far, optional reading included')
     + statTile('Predictions', preds + ' / ' + predTarget, 'journal entries · aim one a fortnight')
     + statTile('Overall', st.pct + '%', st.total - st.done + ' items to go')
     + '</div>'
@@ -997,19 +1006,18 @@ function viewPlan() {
     var d = wk.items.filter(function (k) { return p.done[k]; }).length, all = wk.items.length;
     var isCur = n === st.week && !notStarted, past = !notStarted && n < st.week, late = past && d < all;
     var badge = d === all ? '<span class="tag good-tag">Done</span>' : (late ? '<span class="tag med">' + (all - d) + ' overdue</span>' : (isCur ? '<span class="tag">This week</span>' : ''));
-    var items = wk.items.map(function (k) {
-      var it = planItem(k); if (!it) return '';
-      var on = !!p.done[k];
-      return '<label class="check plan-item' + (on ? ' is-done' : '') + '"><input type="checkbox" data-plan="' + k + '"' + (on ? ' checked' : '') + '>'
-        + '<span><span class="tag">' + it.kind + '</span> ' + (it.nav ? '<a class="inline" href="' + it.nav + '">' + it.label + '</a>' : it.label)
-        + (on ? '<div class="muted small">done ' + fmtDay(p.done[k]) + '</div>' : '') + '</span></label>';
-    }).join('');
+    var items = wk.items.map(planItemRow).join('');
     return '<details class="card week' + (isCur ? ' current' : '') + '"' + (isCur || late ? ' open' : '') + '><summary><div class="row spread"><strong>Week ' + n + ' · ' + wk.title + '</strong>' + badge + '</div>'
       + '<div class="muted small">' + fmtDay(isoDay(ws)) + ' – ' + fmtDay(isoDay(we)) + ' · ' + d + ' of ' + all + ' done</div>'
       + '<div class="meter thin"><div class="meter-fill" style="width:' + Math.round(d / all * 100) + '%"></div></div></summary>' + items + '</details>';
   }).join('');
+  html += '<h3 style="margin:18px 4px 6px">Optional reading</h3><p class="small muted" style="margin:0 4px 10px">The original papers behind the lessons. Read the ones that catch your interest; they never count against the pace.</p>'
+    + (TRACKS.schedule.optional || []).map(function (grp) {
+      var d = grp.items.filter(function (k) { return p.done[k]; }).length;
+      return '<details class="card week"><summary><div class="row spread"><strong>' + grp.title + '</strong><span class="muted small">' + d + ' of ' + grp.items.length + ' done</span></div></summary>' + grp.items.map(planItemRow).join('') + '</details>';
+    }).join('');
   html += '<div class="card"><div class="row spread"><strong>Settings</strong></div><label class="field"><span>Plan start date</span><input id="pl_start" type="date" value="' + p.start + '"></label>'
-    + '<div class="row"><button class="btn ghost small" id="pl_save">Change start date</button><button class="btn ghost small" id="pl_reset">Reset progress</button></div>'
+    + '<div class="row"><button class="btn ghost small" id="pl_rebase">Restart from where I am</button><button class="btn ghost small" id="pl_save">Change start date</button><button class="btn ghost small" id="pl_reset">Reset progress</button></div>'
     + '<p class="small muted">Lessons can also be ticked with the "Mark as done" button at the end of each lesson. Progress is stored only in this browser.</p></div>';
   app.innerHTML = html;
   app.querySelectorAll('[data-plan]').forEach(function (cb) {
@@ -1017,7 +1025,17 @@ function viewPlan() {
   });
   app.querySelectorAll('.plan-item a').forEach(function (a) { a.onclick = function (e) { e.stopPropagation(); }; });
   document.getElementById('pl_save').onclick = function () { var v = document.getElementById('pl_start').value; if (v) { planState().start = v; save(); viewPlan(); } };
+  var rebase = function () { planRebase(); save(); window.scrollTo(0, 0); viewPlan(); };
+  document.getElementById('pl_rebase').onclick = rebase;
+  var rbTop = document.getElementById('pl_rebase_top'); if (rbTop) rbTop.onclick = rebase;
   document.getElementById('pl_reset').onclick = function () { if (confirm('Clear all ticked items? Your start date and journal are kept.')) { planState().done = {}; save(); viewPlan(); } };
+}
+function planItemRow(k) {
+  var p = planState(), it = planItem(k); if (!it) return '';
+  var on = !!p.done[k];
+  return '<label class="check plan-item' + (on ? ' is-done' : '') + '"><input type="checkbox" data-plan="' + k + '"' + (on ? ' checked' : '') + '>'
+    + '<span><span class="tag">' + it.kind + '</span> ' + (it.nav ? '<a class="inline" href="' + it.nav + '">' + it.label + '</a>' : it.label)
+    + (on ? '<div class="muted small">done ' + fmtDay(p.done[k]) + '</div>' : '') + '</span></label>';
 }
 function statTile(t, v, sub) { return '<div class="card stat"><div class="muted small">' + t + '</div><div class="stat-v">' + v + '</div><div class="muted small">' + sub + '</div></div>'; }
 
