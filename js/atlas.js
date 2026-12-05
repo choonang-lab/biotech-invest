@@ -7,7 +7,7 @@
       using the same block schema as course.js ({p}/{h}/{ul}/{callout}). */
 
 window.ATLAS_DATA = {
-  updated: '2026-Q3',
+  updated: '2026-Q4',
   disclaimer: 'Market sizes, rankings and franchises below are a dated, illustrative snapshot — NOT live data. Each figure is stamped with the year/quarter it reflects and refreshed periodically; treat them as teaching examples, not current numbers.',
   areas: {
     oncology: {
@@ -272,14 +272,17 @@ window.ATLAS_DATA = {
       ]
     },
     nephrology: {
-      asOf: '2024-25', pending: false,
-      /* Verified: AstraZeneca Farxiga $7.66B FY2024; Travere Filspari FY2025. Market size + several drugs still to verify. */
+      asOf: '2024-26', pending: false,
+      /* Verified: AstraZeneca Farxiga $7.66B FY2024; Travere Filspari FY2025. IgAN approvals verified 2026-12-05 against FDA
+         snapshots/letters + company releases: Vanrafia Apr 2025, Voyxact Nov 2025, Trutakna Jul 2026, povetacicept PDUFA
+         extended to <= 28 Feb 2027 (Vertex, 25 Nov 2026). Market size + several drugs still to verify. */
       marketSize: { value: '≈ $20B+', note: 'CKD + IgA nephropathy + ADPKD + renal anemia — fragmented; annual figure to verify', asOf: '2024', pending: true },
       moaClasses: [
         'SGLT2 inhibitors (cardiorenal protection)',
         'Non-steroidal mineralocorticoid-receptor antagonists (finerenone)',
         'Endothelin antagonists (IgA nephropathy)',
         'Complement inhibitors (IgA nephropathy)',
+        'APRIL / BAFF blockers (IgA nephropathy — the newest and most crowded class)',
         'HIF-PH inhibitors (renal anemia)',
         'Vasopressin antagonists (ADPKD)'
       ],
@@ -288,13 +291,20 @@ window.ATLAS_DATA = {
         { name: 'Filspari (sparsentan)', moa: 'endothelin / angiotensin blocker, IgA nephropathy, Travere — ≈$410M FY2025 (+144%)', asOf: '2025', pending: false },
         { name: 'Jardiance (empagliflozin)', moa: 'SGLT2 inhibitor — cardiorenal / CKD, Boehringer / Lilly', asOf: '2026-Q1', pending: true },
         { name: 'Kerendia (finerenone)', moa: 'non-steroidal MRA, diabetic kidney disease, Bayer', asOf: '2026-Q1', pending: true },
-        { name: 'Fabhalta / Tarpeyo', moa: 'IgA nephropathy — complement (Novartis) / gut-targeted budesonide (Calliditas, full approval Dec 2023)', asOf: '2026-Q1', pending: true }
+        { name: 'Fabhalta / Tarpeyo', moa: 'IgA nephropathy — complement (Novartis) / gut-targeted budesonide (Calliditas, full approval Dec 2023)', asOf: '2026-Q1', pending: true },
+        { name: 'Vanrafia (atrasentan)', moa: 'endothelin-A blocker, IgA nephropathy, Novartis — accelerated approval Apr 2025 on proteinuria; boxed warning for birth defects', asOf: '2026-Q4', pending: false },
+        { name: 'Voyxact (sibeprenlimab)', moa: 'APRIL blocker, IgA nephropathy, Otsuka — first of the class: accelerated approval Nov 2025 on proteinuria; injection every 4 weeks', asOf: '2026-Q4', pending: false },
+        { name: 'Trutakna (atacicept)', moa: 'dual BAFF / APRIL blocker, IgA nephropathy, Vera Therapeutics — accelerated approval Jul 2026 on proteinuria; weekly injection; confirmatory kidney-function data pending', asOf: '2026-Q4', pending: false },
+        { name: 'povetacicept (under review)', moa: 'engineered dual BAFF / APRIL blocker, Vertex (via its Alpine acquisition) — FDA decision extended to no later than 28 Feb 2027 after a late "major amendment"; reason not disclosed', asOf: '2026-Q4', pending: false }
       ],
       keyPlayers: [
         { name: 'AstraZeneca', franchise: 'Farxiga ≈$7.66B FY2024 (SGLT2 / cardiorenal leader)', asOf: '2024', pending: false },
         { name: 'Travere', franchise: 'Filspari ≈$410M FY2025 (IgA nephropathy)', asOf: '2025', pending: false },
         { name: 'Bayer', franchise: 'Kerendia (finerenone)', asOf: '2026-Q1', pending: true },
-        { name: 'Novartis', franchise: 'Fabhalta (IgA nephropathy)', asOf: '2026-Q1', pending: true },
+        { name: 'Novartis', franchise: 'Fabhalta + Vanrafia (IgA nephropathy)', asOf: '2026-Q1', pending: true },
+        { name: 'Otsuka', franchise: 'Voyxact (IgA nephropathy, APRIL)', asOf: '2026-Q4', pending: false },
+        { name: 'Vera Therapeutics', franchise: 'Trutakna (IgA nephropathy, BAFF / APRIL)', asOf: '2026-Q4', pending: false },
+        { name: 'Vertex', franchise: 'povetacicept (IgA nephropathy, under FDA review)', asOf: '2026-Q4', pending: false },
         { name: 'Boehringer / Lilly', franchise: 'Jardiance', asOf: '2026-Q1', pending: true }
       ]
     },
@@ -1438,15 +1448,22 @@ window.ATLAS = {
           title: 'The IgA nephropathy wave',
           body: [
             { p: 'While SGLT2s revived the broad CKD market, one specific rare kidney disease — IgA nephropathy — went from neglected to one of the most crowded races in the industry in just a few years.' },
-            { p: 'IgA nephropathy (an immune disorder that damages the kidney\'s filters) had almost no targeted treatments. Then a burst of approvals arrived, each with a different mechanism:' },
+            { h: 'What goes wrong, in plain English' },
+            { p: 'The body makes a faulty form of IgA, an antibody made mostly in the immune tissue of the gut. The immune system then makes antibodies against it, and the resulting clumps lodge in the kidney\'s filters (the glomeruli). There they trigger inflammation and, slowly, scarring. The first sign is protein leaking into the urine (proteinuria). Over years the kidneys filter less and less (a falling eGFR), and some patients end up on dialysis.' },
+            { h: 'Why it suddenly became druggable: the endpoint' },
+            { p: 'Kidney failure takes years to arrive, far too slow for a trial. The breakthrough was regulatory: the FDA agreed that a clear drop in proteinuria after roughly nine months could support <strong>accelerated approval</strong>, with full approval to follow if a longer trial shows a slower decline in eGFR over about two years. A decade-long question became a two-step path, and the money followed.' },
+            { h: 'Four ways in: map them along the chain' },
             { ul: [
-              'Gut-targeted budesonide (Tarpeyo) — dampening the immune source',
-              'Endothelin / angiotensin blockade (Filspari) — protecting the filter (a fast-growing launch, see the panel)',
-              'Complement inhibitors (Fabhalta and others) — hitting the immune pathway',
-              'Several more mechanisms in late-stage trials'
+              '<strong>At the source:</strong> gut-targeted budesonide (Tarpeyo) dampens the gut immune tissue that makes the faulty IgA',
+              '<strong>Upstream signals:</strong> blockers of APRIL (and BAFF), the signals that keep antibody-making cells alive — sibeprenlimab (Otsuka), atacicept (Vera), povetacicept (Vertex). The newest and most crowded class',
+              '<strong>The inflammation in the kidney:</strong> complement inhibitors (Fabhalta)',
+              '<strong>Protecting the filter:</strong> endothelin / angiotensin blockers (Filspari, Vanrafia) — lower the pressure and scarring whatever the cause'
             ] },
-            { p: 'A disease with no drugs became a disease with several competing mechanisms almost overnight — a mini gold rush, and a reminder that a validated target attracts a crowd fast.' },
-            { callout: 'IgA nephropathy shows how quickly a neglected rare disease becomes crowded once it is druggable. Multiple mechanisms now compete for the same patients — great for patients, but a warning that "first approval" is not a durable monopoly when rivals with different mechanisms are close behind.', kind: 'warn' }
+            { p: 'The upstream class is the only one aimed at making <em>less</em> of the faulty antibody, so it is the class most likely to change the course of the disease rather than slow the damage. That is also where its specific risk comes from. Cutting the signals that sustain antibody-making cells lowers all antibodies, including IgG, the main infection-fighting one. So these drugs carry infection warnings, and how closely blood IgG has to be watched becomes a question for each label.' },
+            { h: 'How the race is decided when the drugs look alike' },
+            { p: 'When several drugs in one class cut proteinuria by similar amounts, they compete on everything else: how often the patient injects, the safety record, what the label requires (a rule to check blood levels before each dose is a real burden for patient and doctor), the confirmatory kidney-function data and any hard outcomes like dialysis, and the order they reach the market. Insurers add their own filter: they can require patients to try a preferred drug first (a "step edit"). Read each readout and each label for these, not just the headline efficacy number.' },
+            { q: 'Three drugs in the same class cut proteinuria by similar amounts. One of them must be paired with regular blood tests on its label. Name three ways that could cost it market share, and one way it might not matter.', a: 'Doctors may start new patients on the two without monitoring; insurers can make patients try a no-monitoring drug first; and patients who value fewer clinic visits will pick the simpler option. It may matter less if the monitored drug proves clearly better on the confirmatory kidney-function data, or if the rivals carry burdens of their own, such as more frequent injections.' },
+            { callout: 'IgA nephropathy shows how quickly a neglected rare disease becomes crowded once a fast surrogate endpoint exists. With several mechanisms and several drugs per mechanism, "first approval" is not a durable monopoly, and inside a class the label can matter as much as the trial. The panel at the top of this area tracks current approvals and pending decisions.', kind: 'warn' }
           ]
         },
         {
